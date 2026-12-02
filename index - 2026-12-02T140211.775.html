@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>배달표 입력·출력</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f1f1c;--mut:#6b6a63;--bd:#d9d6cc;--ac:#2f6b4f;--on:#fff;--dg:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b19;--card:#262623;--tx:#eeece4;--mut:#a3a197;--bd:#3d3c37;--ac:#6fbf97;--on:#10261b;--dg:#f2a39c}}
+:root[data-theme="dark"]{--bg:#1b1b19;--card:#262623;--tx:#eeece4;--mut:#a3a197;--bd:#3d3c37;--ac:#6fbf97;--on:#10261b;--dg:#f2a39c}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;font-size:15px}
+.app{max-width:1100px;margin:0 auto;padding:12px}
+.bar{box-sizing:border-box;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:3px 8px;margin-bottom:8px}
+.btn{padding:3px 12px;font-size:14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+.btn.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+.btn.d{color:var(--dg)}
+:root{--bar:#eaf3fc;--barbd:#9cc5ea;--c1:#e6e0f7;--c1t:#3b2f6b;--c2:#fff3c4;--c2t:#5c4a00;--c3:#fde0e0;--c3t:#8a1f1f;--c4:#d5f0df;--c4t:#164a2c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#1f2c3a;--barbd:#4a6b8c;--c1:#3a3358;--c1t:#ddd5ff;--c2:#4a4220;--c2t:#fbe9a0;--c3:#4d2b2b;--c3t:#ffc9c4;--c4:#254233;--c4t:#bff0d3}}
+:root[data-theme="dark"]{--bar:#1f2c3a;--barbd:#4a6b8c;--c1:#3a3358;--c1t:#ddd5ff;--c2:#4a4220;--c2t:#fbe9a0;--c3:#4d2b2b;--c3t:#ffc9c4;--c4:#254233;--c4t:#bff0d3}
+.bar{background:var(--bar);border-color:var(--barbd)}
+#dupAll{background:var(--c1);color:var(--c1t);border-color:transparent}
+.bar label{background:var(--c2);color:var(--c2t);padding:3px 10px;border-radius:8px}
+#clear{background:var(--c3);color:var(--c3t);border-color:transparent}
+#print{background:var(--c4);color:var(--c4t);border-color:transparent;font-weight:700}
+.bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin:10px 2px 16px;line-height:1.5}
+.pw{display:block}.col{width:8.5in;margin:0 auto}.bar .pr{margin-left:auto}
+/* 한 장 = Letter 전체를 2열 x 5행 동일 크기(4.25in x 2.19in)로 분할 */
+.page{width:8.5in;height:10.95in;position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);background:#fff;color:#000;box-shadow:0 1px 8px rgba(0,0,0,.35);flex:none}
+.cell{display:flex;align-items:center;padding:0 22pt;overflow:hidden}
+.tag{width:100%;font-family:"Times New Roman",Times,serif;font-weight:700;font-size:12pt;line-height:15.8pt;white-space:pre}
+.ln{display:grid;grid-template-columns:72pt 8pt 1fr;height:15.8pt}
+.tag input{all:unset;box-sizing:border-box;width:100%;height:15.8pt;font:inherit;color:#000;border-bottom:1px dotted #b9b9b9;-webkit-text-fill-color:#000;white-space:nowrap;overflow:hidden}
+.tag input:focus{background:#fff8d6}
+.tag input:disabled{background:#eef5f0}
+.g i{position:absolute;border:0 dashed #e2e2e2;pointer-events:none;display:none}
+.g i{display:block}
+.g i.v{left:50%;top:0;bottom:0;border-left-width:.6pt}
+.g i.h{left:0;right:0;border-top-width:.6pt}
+.dup{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:9px;padding:3px 5px;border-radius:10px;border:1px solid #2f6b4f;background:#fff;color:#2f6b4f;cursor:pointer;z-index:2;white-space:nowrap}
+.dup.on{background:#2f6b4f;color:#fff}
+@page{size:letter portrait;margin:0}
+@media print{
+ :root{padding:0}html,body{background:#fff}
+ .bar,.hint,.dup{display:none!important}
+ .app{padding:0;max-width:none}.pw{zoom:1!important;display:block}.page{box-shadow:none;height:10.95in}
+ .tag input,.tag input:disabled,.tag input:focus{border-bottom-color:transparent;background:transparent}
+}
+</style></head>
+<body><div class="app"><div class="pw" id="pw"><div class="col">
+<div class="bar">
+ <button class="btn" id="dupAll">Duplicate: On</button>
+ <label><input type="checkbox" id="guides" checked> Cut Lines</label>
+ <button class="btn d" id="clear">Clear All</button>
+ <button class="btn p pr" id="print">Print</button>
+</div>
+<div class="page g" id="page"></div>
+<p class="hint">Type directly into the print layout. The Duplicate On/Off button at the top switches Duplicate on or off for all rows at once. The Duplicate button in the middle of each row controls that row only: when it is on (green), the right tag is filled automatically from the left tag; when it is off, you type the right tag separately. Empty fields print with the title only, so you can fill them in by hand. Print settings: Letter paper, 100% scale (actual size), no margins. Entries are saved automatically in this browser.</p>
+</div></div></div>
+<script>
+var KEY='deliveryTags.v2',N=5,LB=['Delivery To','Company','Address','City','Day Phone','Cell Phone'];
+var $=function(i){return document.getElementById(i)};
+function blank(){var s={g:1,dup:[],v:[]};for(var r=0;r<N;r++){s.dup.push(1);s.v.push([['','','','','',''],['','','','','','']])}return s}
+var S=blank();
+try{var t=JSON.parse(localStorage.getItem(KEY));if(t&&t.v&&t.v.length==N)S=t}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function fmt(v){var d=(v||'').replace(/\D/g,'');return d.length==10?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):v}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var IN=[],PL=[],page=$('page');
+function sync(r,k){if(S.dup[r]){S.v[r][1][k]=S.v[r][0][k];IN[r][1][k].value=S.v[r][0][k]}}
+function applyDup(r){var on=!!S.dup[r];for(var k=0;k<6;k++){IN[r][1][k].disabled=on;sync(r,k)}
+ PL[r].className='dup'+(on?' on':'');PL[r].textContent=(on?'✓ ':'')+'Duplicate';setDupBtn()}
+function setDupBtn(){var n=S.dup.filter(Boolean).length;$('dupAll').textContent='Duplicate: '+(n==N?'On':n==0?'Off':'Mixed')}
+for(var r=0;r<N;r++){IN[r]=[[],[]];
+ for(var s=0;s<2;s++){var cell=el('div','cell'),tag=el('div','tag');
+  tag.append(el('div',null,'Glenview Florist/Flowers Shop  (847)998-0717'));
+  for(var k=0;k<6;k++){(function(r,s,k){
+   var ln=el('div','ln'),inp=el('input');inp.type='text';inp.autocomplete='off';inp.value=S.v[r][s][k];
+   inp.oninput=function(){S.v[r][s][k]=inp.value;if(s==0)sync(r,k);save()};
+   inp.onblur=function(){if(k>=4&&inp.value){inp.value=fmt(inp.value);S.v[r][s][k]=inp.value;if(s==0)sync(r,k);save()}};
+   inp.onkeydown=function(e){if(e.key!='Enter')return;e.preventDefault();
+    var a=[].slice.call(page.querySelectorAll('input:not(:disabled)')),i=a.indexOf(inp);if(a[i+1])a[i+1].focus();else inp.blur()};
+   IN[r][s][k]=inp;ln.append(el('span',null,LB[k]),el('span',null,':'),inp);tag.append(ln)})(r,s,k)}
+  cell.append(tag);page.append(cell)}
+ var b=el('button');b.style.top=(r*20+10)+'%';b.title='켜면 오른쪽 칸이 왼쪽과 같은 내용으로 채워집니다';
+ (function(r){b.onclick=function(){S.dup[r]=S.dup[r]?0:1;applyDup(r);save()}})(r);PL[r]=b;page.append(b);applyDup(r)}
+for(var i=1;i<5;i++){var h=el('i','h');h.style.top=(i*20)+'%';page.append(h)}page.append(el('i','v'));
+$('guides').checked=!!S.g;page.classList.toggle('g',!!S.g);
+$('guides').onchange=function(){S.g=this.checked?1:0;page.classList.toggle('g',!!S.g);save()};
+$('dupAll').onclick=function(){var v=S.dup.every(Boolean)?0:1;for(var r=0;r<N;r++){S.dup[r]=v;applyDup(r)}save()};
+
+$('print').onclick=function(){window.print()};
+$('clear').onclick=function(){var b=this;if(!b.dataset.a){b.dataset.a=1;b.textContent='Confirm?';setTimeout(function(){b.dataset.a='';b.textContent='Clear All'},2500);return}
+ var g=S.g;S=blank();S.g=g;for(var r=0;r<N;r++)for(var s=0;s<2;s++)for(var k=0;k<6;k++)IN[r][s][k].value='';
+ for(var r=0;r<N;r++)applyDup(r);save();b.dataset.a='';b.textContent='Clear All'};
+function fit(){$('pw').style.zoom=Math.max(.35,Math.min(1.25,(document.documentElement.clientWidth-24)/816))}
+window.onresize=fit;fit();
+</script></body></html>
