@@ -91,6 +91,6 @@ $('print').onclick=function(){window.print()};
 $('clear').onclick=function(){var b=this;if(!b.dataset.a){b.dataset.a=1;b.textContent='Confirm?';setTimeout(function(){b.dataset.a='';b.textContent='Clear All'},2500);return}
  var g=S.g;S=blank();S.g=g;for(var r=0;r<N;r++)for(var s=0;s<2;s++)for(var k=0;k<6;k++)IN[r][s][k].value='';
  for(var r=0;r<N;r++)applyDup(r);save();b.dataset.a='';b.textContent='Clear All'};
-function fit(){var w=$('pw');w.style.zoom=1;var h=w.firstElementChild.offsetHeight+70;w.style.zoom=Math.max(.3,Math.min(1.25,(document.documentElement.clientWidth-24)/816,window.innerHeight/h))}
+function fit(){$('pw').style.zoom=Math.max(.35,Math.min(1.25,(document.documentElement.clientWidth-24)/816))}
 window.onresize=fit;fit();
 </script></body></html>
